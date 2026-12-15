@@ -66,14 +66,26 @@ def IsMordellExceptionalMod840 (n : ℕ) : Prop :=
   n % 840 = 1 ∨ n % 840 = 121 ∨ n % 840 = 169 ∨
   n % 840 = 289 ∨ n % 840 = 361 ∨ n % 840 = 529
 
-/-- Finite kernel-decidable split over the 35 classes `r = 24 * t + 1 < 840`. -/
-private lemma mod840_split_aux : ∀ t : Fin 35,
-    let r := 24 * t.val + 1
-    r ≠ 1 → r ≠ 121 → r ≠ 169 → r ≠ 289 → r ≠ 361 → r ≠ 529 →
-    r % 5 = 0 ∨ r % 7 = 0 ∨
-    r % 120 = 73 ∨ r % 120 = 97 ∨
-    r % 168 = 73 ∨ r % 168 = 97 ∨ r % 168 = 145 := by
-  decide
+/-- Finite kernel split over the 35 classes `r = 24 * t + 1 < 840`. -/
+private theorem mod840_split_aux (t : ℕ) (ht : t < 35)
+    (h1 : 24 * t + 1 ≠ 1) (h2 : 24 * t + 1 ≠ 121) (h3 : 24 * t + 1 ≠ 169)
+    (h4 : 24 * t + 1 ≠ 289) (h5 : 24 * t + 1 ≠ 361) (h6 : 24 * t + 1 ≠ 529) :
+    (24 * t + 1) % 5 = 0 ∨ (24 * t + 1) % 7 = 0 ∨
+    (24 * t + 1) % 120 = 73 ∨ (24 * t + 1) % 120 = 97 ∨
+    (24 * t + 1) % 168 = 73 ∨ (24 * t + 1) % 168 = 97 ∨ (24 * t + 1) % 168 = 145 := by
+  have hcases :
+      t = 0 ∨ t = 1 ∨ t = 2 ∨ t = 3 ∨ t = 4 ∨ t = 5 ∨ t = 6 ∨
+      t = 7 ∨ t = 8 ∨ t = 9 ∨ t = 10 ∨ t = 11 ∨ t = 12 ∨ t = 13 ∨
+      t = 14 ∨ t = 15 ∨ t = 16 ∨ t = 17 ∨ t = 18 ∨ t = 19 ∨ t = 20 ∨
+      t = 21 ∨ t = 22 ∨ t = 23 ∨ t = 24 ∨ t = 25 ∨ t = 26 ∨ t = 27 ∨
+      t = 28 ∨ t = 29 ∨ t = 30 ∨ t = 31 ∨ t = 32 ∨ t = 33 ∨ t = 34 := by
+    omega
+  rcases hcases with
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl |
+    rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
 
 /--
 Mordell's Modulo 840 Reduction Theorem (1967):
@@ -85,15 +97,19 @@ theorem hasSol_of_not_mordell_840 (n : ℕ) (hn : n ≥ 2)
     (h_not_exc : ¬ IsMordellExceptionalMod840 n) :
     HasErdosStrausSol n := by
   by_cases h24 : n % 24 = 1
-  · set r := n % 840 with hr_def
-    have hr_lt : r < 840 := Nat.mod_lt n (by omega)
-    have hr24 : r % 24 = 1 := by omega
-    have ht_lt : r / 24 < 35 := by omega
-    have hr_eq : 24 * (r / 24) + 1 = r := by omega
+  · have hr_lt : n % 840 < 840 := Nat.mod_lt n (by omega)
+    have hr24 : (n % 840) % 24 = 1 := by omega
+    have ht_lt : (n % 840) / 24 < 35 := by omega
+    have hr_eq : 24 * ((n % 840) / 24) + 1 = n % 840 := by omega
     unfold IsMordellExceptionalMod840 at h_not_exc
-    have h_split := mod840_split_aux ⟨r / 24, ht_lt⟩
-      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-    dsimp only at h_split
+    have hr1 : n % 840 ≠ 1 := fun h => h_not_exc (Or.inl h)
+    have hr2 : n % 840 ≠ 121 := fun h => h_not_exc (Or.inr (Or.inl h))
+    have hr3 : n % 840 ≠ 169 := fun h => h_not_exc (Or.inr (Or.inr (Or.inl h)))
+    have hr4 : n % 840 ≠ 289 := fun h => h_not_exc (Or.inr (Or.inr (Or.inr (Or.inl h))))
+    have hr5 : n % 840 ≠ 361 := fun h => h_not_exc (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))
+    have hr6 : n % 840 ≠ 529 := fun h => h_not_exc (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))
+    rw [← hr_eq] at hr1 hr2 hr3 hr4 hr5 hr6
+    have h_split := mod840_split_aux ((n % 840) / 24) ht_lt hr1 hr2 hr3 hr4 hr5 hr6
     rw [hr_eq] at h_split
     rcases h_split with h5 | h7 | h120_73 | h120_97 | h168_73 | h168_97 | h168_145
     · have hn5 : n % 5 = 0 := by omega

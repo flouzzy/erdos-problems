@@ -53,7 +53,7 @@ noncomputable def unit_pair_count (P : Finset PointQ2D) : ℕ :=
   ((P ×ˢ P).filter (fun ⟨p, q⟩ => p ≠ q ∧ is_unit_dist p q)).card / 2
 
 /-- Colinear chain of $n$ points: $p_i = (i, 0)$ for $i \in \{0, \dots, n-1\}$ -/
-def colinear_chain (n : ℕ) : Finset PointQ2D :=
+noncomputable def colinear_chain (n : ℕ) : Finset PointQ2D :=
   (Finset.range n).image (fun i => ⟨(i : ℚ), 0⟩)
 
 /-- Verification of distance 1 between adjacent chain points -/
@@ -63,7 +63,7 @@ theorem colinear_chain_adj_dist (i : ℕ) :
   norm_num
 
 /-- For 4 points in a unit square grid, opposite sides and top/bottom have distance 1 (4 pairs) -/
-def unit_square_pts : Finset PointQ2D :=
+noncomputable def unit_square_pts : Finset PointQ2D :=
   {⟨0, 0⟩, ⟨1, 0⟩, ⟨0, 1⟩, ⟨1, 1⟩}
 
 theorem unit_square_contains_4_unit_pairs :

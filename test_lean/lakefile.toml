@@ -5,6 +5,9 @@ defaultTargets = ["test_lean_pkg"]
 [[lean_lib]]
 name = "TestLeanPkg"
 
+[[lean_lib]]
+name = "ErdosStraus"
+
 [[lean_exe]]
 name = "test_lean_pkg"
 root = "Main"

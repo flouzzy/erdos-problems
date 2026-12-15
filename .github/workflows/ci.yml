@@ -25,7 +25,7 @@ jobs:
         run: |
           elan which lean
           lake exe cache get || true
-          lake build
+          lake build ErdosStraus
           lake env lean ErdosPowerfulNumbers.lean
           lake env lean ErdosStraus.lean
           lake env lean ErdosDistinctSums.lean
@@ -67,6 +67,25 @@ jobs:
           lake env lean RiemannLiCriterion.lean
           lake env lean RiemannNymanBeurling.lean
           lake env lean RiemannWeilPositivity.lean
+
+      - name: Audit Zero Sorry & Zero Custom Axioms
+        working-directory: test_lean
+        run: |
+          python3 -c '
+          import glob, re, sys
+          files = sorted(glob.glob("ErdosStraus/*.lean") + glob.glob("Erdos*.lean") + glob.glob("Riemann*.lean"))
+          bad = []
+          for f in files:
+              txt = open(f).read()
+              txt = re.sub(r"/-.*?-/", "", txt, flags=re.S)
+              txt = re.sub(r"--.*", "", txt)
+              if re.search(r"\b(sorry|admit)\b", txt) or re.search(r"^\s*axiom\s+", txt, flags=re.M):
+                  bad.append(f)
+          if bad:
+              print("ERROR: Found sorry/admit/custom axiom in:", bad)
+              sys.exit(1)
+          print(f"Audit passed on {len(files)} Lean 4 files: 0 sorry, 0 custom axioms.")
+          '
 
   verify-latex:
     name: Verify LaTeX Preprints Compilation

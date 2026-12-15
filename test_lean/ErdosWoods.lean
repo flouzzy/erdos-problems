@@ -32,9 +32,22 @@ set_option linter.unusedSectionVars false
 
 open Nat
 
-/-- Radical (square-free kernel) of a positive integer $n$ -/
+/-- Helper dividing out all factors of `p` from `n` structurally. -/
+def divOut : ℕ → ℕ → ℕ → ℕ
+  | 0, n, _ => n
+  | fuel + 1, n, p => if n % p == 0 then divOut fuel (n / p) p else n
+
+/-- Helper computing the square-free radical by structural trial division up to `√n`. -/
+def radAux : ℕ → ℕ → ℕ → ℕ → ℕ
+  | 0, n, _, acc => acc * n
+  | fuel + 1, n, p, acc =>
+    if p * p > n then acc * n
+    else if n % p == 0 then radAux fuel (divOut (fuel + 1) (n / p) p) (p + 1) (acc * p)
+    else radAux fuel n (p + 1) acc
+
+/-- Computable radical (square-free kernel) of a positive integer $n$ -/
 def int_rad (n : ℕ) : ℕ :=
-  (Nat.primeFactorsList n).dedup.prod
+  if n == 0 then 0 else radAux 100 n 2 1
 
 /-- Predicate: integers $x$ and $y$ have identical radicals on $k$ consecutive shifts -/
 def erdos_woods_pair (k x y : ℕ) : Prop :=

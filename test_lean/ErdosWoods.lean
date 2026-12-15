@@ -34,7 +34,7 @@ open Nat
 
 /-- Radical (square-free kernel) of a positive integer $n$ -/
 def int_rad (n : ℕ) : ℕ :=
-  (Nat.primeFactors n).prod id
+  (Nat.primeFactorsList n).dedup.prod
 
 /-- Predicate: integers $x$ and $y$ have identical radicals on $k$ consecutive shifts -/
 def erdos_woods_pair (k x y : ℕ) : Prop :=
@@ -83,5 +83,5 @@ theorem erdos_woods_k2_counterexample :
   interval_cases i
   · rw [add_zero, add_zero]
     rw [rad_75_eq_15, rad_1215_eq_15]
-  · rw [add_assoc, add_zero]
+  · show int_rad 76 = int_rad 1216
     rw [rad_76_eq_38, rad_1216_eq_38]
